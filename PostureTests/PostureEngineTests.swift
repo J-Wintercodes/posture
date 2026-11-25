@@ -372,3 +372,31 @@ final class SeatTrackerTests: XCTestCase {
         XCTAssertNil(seat.stop(now: at(101)))
     }
 }
+
+/// The goodnight screen comes from 22:00 and stays due until the evening
+/// day turns over at 4 a.m.
+final class EveningWindowTests: XCTestCase {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return calendar
+    }
+
+    private func time(_ hour: Int, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: hour, minute: minute))!
+    }
+
+    func testEveningStartsAtTenAndEndsAtFour() {
+        let cases: [(Int, Int, Bool)] = [(21, 59, false), (22, 0, true), (23, 59, true),
+                                         (0, 30, true), (3, 59, true), (4, 0, false), (12, 0, false)]
+        for (hour, minute, due) in cases {
+            XCTAssertEqual(MainShell.isEveningHour(time(hour, minute), calendar: calendar), due, "\(hour):\(minute)")
+        }
+    }
+
+    func testAfterMidnightTheScreenBelongsToLastNight() {
+        let lastNight = calendar.date(byAdding: .day, value: -1, to: time(23, 30))!
+        XCTAssertEqual(DayKey.key(for: DayKey.eveningDay(for: time(1), calendar: calendar), calendar: calendar),
+                       DayKey.key(for: lastNight, calendar: calendar))
+    }
+}
