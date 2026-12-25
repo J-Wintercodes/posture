@@ -3,8 +3,6 @@ name: Screenshots
 # Takes the README pictures in the Simulator. Started by hand.
 on:
   workflow_dispatch:
-  push:
-    branches: [screenshots]
 
 jobs:
   screenshots:
