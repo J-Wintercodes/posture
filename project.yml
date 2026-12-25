@@ -79,3 +79,24 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.example.posture.tests
+  PostureUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - PostureUITests
+    dependencies:
+      - target: Posture
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.posture.uitests
+schemes:
+  # Kept apart from the unit tests: takes the pictures for the README.
+  Screenshots:
+    build:
+      targets:
+        Posture: all
+    test:
+      config: Debug
+      targets:
+        - PostureUITests
