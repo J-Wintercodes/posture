@@ -45,7 +45,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func loadSampleWeek() {
-        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Profile and settings"].firstMatch.tap()
         let load = app.buttons["Load a sample week"]
         scroll(to: load)
         load.tap()
