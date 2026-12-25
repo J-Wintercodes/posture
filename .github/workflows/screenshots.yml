@@ -1,0 +1,38 @@
+name: Screenshots
+
+# Takes the README pictures in the Simulator. Started by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [screenshots]
+
+jobs:
+  screenshots:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Walk through the app
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcodebuild test \
+            -project Posture.xcodeproj \
+            -scheme Screenshots \
+            -destination "id=$UDID" \
+            -resultBundlePath Screenshots.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Export pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path Screenshots.xcresult --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
